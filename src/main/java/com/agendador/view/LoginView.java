@@ -12,6 +12,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -24,17 +25,19 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Route("login")
 @PageTitle("Login - Agendador")
+@CssImport("./styles/login-view.css")
 public class LoginView extends VerticalLayout {
 
     private final EmpreendedorService empreendedorService;
 
     public LoginView(EmpreendedorService empreendedorService) {
         this.empreendedorService = empreendedorService;
-        setSizeFull();
+        setWidthFull();
         setPadding(true);
         setSpacing(true);
         setAlignItems(Alignment.CENTER);
         setJustifyContentMode(JustifyContentMode.CENTER);
+        addClassName("login-view");
         getStyle().set("background", "linear-gradient(180deg, #f4f8ff 0%, #ffffff 100%)");
 
         HorizontalLayout card = new HorizontalLayout();
@@ -47,6 +50,7 @@ public class LoginView extends VerticalLayout {
         card.getStyle().set("box-shadow", "0 10px 40px rgba(24, 56, 120, 0.15)");
         card.getStyle().set("overflow", "hidden");
         card.getStyle().set("flex-wrap", "wrap");
+        card.addClassName("login-card");
 
         card.add(buildLeftPanel(), buildFormPanel());
         add(card);
@@ -57,8 +61,8 @@ public class LoginView extends VerticalLayout {
         leftPanel.getStyle().set("background", "linear-gradient(160deg,#e9f2ff,#d7e9ff)");
         leftPanel.getStyle().set("color", "#112f64");
         leftPanel.getStyle().set("padding", "40px");
-        leftPanel.getStyle().set("min-width", "320px");
         leftPanel.getStyle().set("flex", "1 1 360px");
+        leftPanel.addClassName("login-left-panel");
 
         Image logo = new Image("images/agendador-logo.png", "Logo do Agendador");
         logo.getStyle().set("width", "min(100%, 320px)");
@@ -87,8 +91,8 @@ public class LoginView extends VerticalLayout {
         formPanel.setSpacing(true);
         formPanel.setPadding(true);
         formPanel.getStyle().set("padding", "40px");
-        formPanel.getStyle().set("min-width", "320px");
         formPanel.getStyle().set("flex", "1 1 460px");
+        formPanel.addClassName("login-form-panel");
 
         H1 title = new H1("Entrar no ADM Agendador");
         title.getStyle().set("margin", "0");
@@ -139,4 +143,3 @@ public class LoginView extends VerticalLayout {
         }
     }
 }
-

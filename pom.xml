@@ -1,4 +1,3 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -26,7 +25,7 @@
         <springdoc.version>2.6.0</springdoc.version>
     </properties>
 
-    <!-- Alinha as versões de todas as dependências Vaadin -->
+    <!-- Versões Vaadin -->
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -63,6 +62,14 @@
             <artifactId>vaadin-spring-boot-starter</artifactId>
         </dependency>
 
+        <!-- Ferramentas de desenvolvimento Vaadin -->
+        <dependency>
+            <groupId>com.vaadin</groupId>
+            <artifactId>vaadin-dev</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
         <!-- PostgreSQL -->
         <dependency>
             <groupId>org.postgresql</groupId>
@@ -89,25 +96,14 @@
     <build>
         <plugins>
 
-            <!-- Build de produção do frontend Vaadin -->
+            <!-- Vaadin -->
             <plugin>
                 <groupId>com.vaadin</groupId>
                 <artifactId>vaadin-maven-plugin</artifactId>
                 <version>${vaadin.version}</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>build-frontend</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <forceProductionBuild>true</forceProductionBuild>
-                    <ciBuild>true</ciBuild>
-                </configuration>
             </plugin>
 
-            <!-- Empacotamento Spring Boot -->
+            <!-- Spring Boot -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
@@ -115,5 +111,37 @@
 
         </plugins>
     </build>
+
+    <!-- Perfil de produção: Render -->
+    <profiles>
+        <profile>
+            <id>production</id>
+
+            <build>
+                <plugins>
+
+                    <plugin>
+                        <groupId>com.vaadin</groupId>
+                        <artifactId>vaadin-maven-plugin</artifactId>
+                        <version>${vaadin.version}</version>
+
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>build-frontend</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+
+                        <configuration>
+                            <forceProductionBuild>true</forceProductionBuild>
+                            <ciBuild>true</ciBuild>
+                        </configuration>
+                    </plugin>
+
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
 </project>

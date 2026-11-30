@@ -1,0 +1,43 @@
+.login-view {
+  box-sizing: border-box;
+  min-height: 100vh;
+  height: auto;
+}
+
+.login-card {
+  box-sizing: border-box;
+}
+
+.login-left-panel,
+.login-form-panel {
+  box-sizing: border-box;
+  min-width: 0 !important;
+}
+
+@media (max-width: 700px) {
+  .login-view {
+    padding: 12px;
+    justify-content: flex-start;
+  }
+
+  .login-card {
+    flex-direction: column;
+  }
+
+  .login-left-panel {
+    display: none;
+  }
+
+  .login-form-panel {
+    flex: 1 1 auto !important;
+    padding: 24px 20px !important;
+  }
+
+  .login-form-panel h1 {
+    font-size: clamp(1.5rem, 7vw, 2rem);
+  }
+
+  .login-form-panel h2 {
+    font-size: 1.25rem !important;
+  }
+}
