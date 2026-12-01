@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -25,7 +26,7 @@
         <springdoc.version>2.6.0</springdoc.version>
     </properties>
 
-    <!-- Versões Vaadin -->
+    <!-- Gerenciamento das versões Vaadin -->
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -96,11 +97,19 @@
     <build>
         <plugins>
 
-            <!-- Vaadin -->
+            <!-- Plugin Vaadin -->
             <plugin>
                 <groupId>com.vaadin</groupId>
                 <artifactId>vaadin-maven-plugin</artifactId>
                 <version>${vaadin.version}</version>
+
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-frontend</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
 
             <!-- Spring Boot -->
@@ -112,7 +121,7 @@
         </plugins>
     </build>
 
-    <!-- Perfil de produção: Render -->
+    <!-- Perfil de produção para Render -->
     <profiles>
         <profile>
             <id>production</id>
@@ -137,6 +146,7 @@
                             <forceProductionBuild>true</forceProductionBuild>
                             <ciBuild>true</ciBuild>
                         </configuration>
+
                     </plugin>
 
                 </plugins>
