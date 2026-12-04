@@ -652,7 +652,8 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
                 exibirAgendaDoDiaModal(dataSelecionada, false);
             } catch (ResponseStatusException ex) {
                 if (ex.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
-                    getUI().ifPresent(ui -> ui.navigate("usuario/cadastro"));
+                    String cpf = cpfField.getValue().replaceAll("\\D", "");
+                    getUI().ifPresent(ui -> ui.navigate("usuario/cadastro?cpf=" + cpf));
                     cpfDialog.close();
                     return;
                 }

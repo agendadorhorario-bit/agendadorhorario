@@ -18,14 +18,19 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Route("usuario/cadastro")
 @PageTitle("Cadastro de Usuario")
-public class UsuarioView extends VerticalLayout {
+public class UsuarioView extends VerticalLayout implements BeforeEnterObserver {
     private final UsuarioService usuarioService;
+    private TextField cpfUsuarioField;
 
     public UsuarioView(UsuarioService usuarioService) {
         this.usuarioService = usuarioService;
@@ -48,6 +53,14 @@ public class UsuarioView extends VerticalLayout {
 
         card.add(buildLeftPanel(), buildFormPanel());
         add(card);
+    }
+
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        event.getLocation().getQueryParameters().getParameters().getOrDefault("cpf", List.of())
+                .stream()
+                .findFirst()
+                .ifPresent(cpf -> cpfUsuarioField.setValue(cpf));
     }
 
     private Div buildLeftPanel() {
@@ -110,7 +123,8 @@ public class UsuarioView extends VerticalLayout {
         celular.setValueChangeMode(ValueChangeMode.EAGER);
         celular.addValueChangeListener(event -> aplicarMascaraCelular(celular));
 
-        TextField cpfUsuario = new TextField("CPF");
+        cpfUsuarioField = new TextField("CPF");
+        TextField cpfUsuario = cpfUsuarioField;
         cpfUsuario.setPlaceholder("Digite o CPF do usuario");
         cpfUsuario.setPrefixComponent(VaadinIcon.USER.create());
         cpfUsuario.setWidthFull();
@@ -282,8 +296,6 @@ public class UsuarioView extends VerticalLayout {
         }
     }
 }
-
-
 
 
 
