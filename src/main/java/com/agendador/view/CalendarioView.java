@@ -653,8 +653,9 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
             } catch (ResponseStatusException ex) {
                 if (ex.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
                     String cpf = cpfField.getValue().replaceAll("\\D", "");
-                    getUI().ifPresent(ui -> ui.navigate("usuario/cadastro?cpf=" + cpf));
                     cpfDialog.close();
+                    modalPai.close();
+                    getUI().ifPresent(ui -> ui.navigate("usuario/cadastro?cpf=" + cpf));
                     return;
                 }
                 Notification notification = Notification.show(ex.getReason() != null ? ex.getReason() : "Erro ao processar agendamento.");
