@@ -13,6 +13,7 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
@@ -129,9 +130,49 @@ public class ConfiguracoesView extends VerticalLayout implements BeforeEnterObse
         intervalo.setItems("15 minutos", "30 minutos", "45 minutos", "60 minutos");
         intervalo.setWidthFull();
 
-        aplicarValoresPadrao(horaInicio, horaFinal, intervalo);
+        TextField telefoneWhatszap = new TextField("Telefone WhatsApp");
+        telefoneWhatszap.setWidthFull();
+        telefoneWhatszap.setPlaceholder("(99) 99999-9999");
+        telefoneWhatszap.setMaxLength(15);
+        telefoneWhatszap.setRequiredIndicatorVisible(true);
+        telefoneWhatszap.getElement().setAttribute("inputmode", "tel");
+        telefoneWhatszap.addAttachListener(event -> telefoneWhatszap.getElement().executeJs("""
+                const input = this.shadowRoot.querySelector('input');
+                if (!input || input.dataset.phoneMaskAttached) return;
+                input.dataset.phoneMaskAttached = 'true';
+                input.addEventListener('input', () => {
+                  const cursor = input.selectionStart || 0;
+                  const digitsBeforeCursor = input.value.slice(0, cursor).replace(/\\D/g, '').length;
+                  const digits = input.value.replace(/\\D/g, '').slice(0, 11);
+                  let formatted = '';
+                  if (digits.length > 0) {
+                    formatted = '(' + digits.slice(0, 2);
+                    if (digits.length > 2) {
+                      const ddd = digits.slice(0, 2);
+                      const local = digits.slice(2);
+                      const prefixLength = digits.length === 11 ? 5 : 4;
+                      formatted = '(' + ddd + ') ' + local.slice(0, prefixLength);
+                      if (local.length > prefixLength) {
+                        formatted += '-' + local.slice(prefixLength);
+                      }
+                    }
+                  }
+                  if (formatted !== input.value) {
+                    input.value = formatted;
+                    let newCursor = 0;
+                    let digitsSeen = 0;
+                    while (newCursor < formatted.length && digitsSeen < digitsBeforeCursor) {
+                      if (/\\d/.test(formatted.charAt(newCursor))) digitsSeen++;
+                      newCursor++;
+                    }
+                    input.setSelectionRange(newCursor, newCursor);
+                  }
+                }, true);
+                """));
 
-        HorizontalLayout campos = new HorizontalLayout(horaInicio, horaFinal, intervalo);
+        aplicarValoresPadrao(horaInicio, horaFinal, intervalo, telefoneWhatszap);
+
+        HorizontalLayout campos = new HorizontalLayout(horaInicio, horaFinal, intervalo, telefoneWhatszap);
         campos.setWidthFull();
         campos.setSpacing(true);
         campos.setPadding(false);
@@ -153,7 +194,9 @@ public class ConfiguracoesView extends VerticalLayout implements BeforeEnterObse
             LocalTime inicioSelecionado = horaInicio.getValue();
             LocalTime finalSelecionado = horaFinal.getValue();
             String intervaloSelecionado = intervalo.getValue();
-            if (inicioSelecionado == null || finalSelecionado == null || intervaloSelecionado == null || intervaloSelecionado.isBlank()) {
+            String telefoneSelecionado = telefoneWhatszap.getValue();
+            if (inicioSelecionado == null || finalSelecionado == null || intervaloSelecionado == null
+                    || intervaloSelecionado.isBlank() || telefoneSelecionado == null || telefoneSelecionado.isBlank()) {
                 Notification notification = Notification.show("Preencha todos os campos antes de salvar.");
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
                 return;
@@ -170,6 +213,7 @@ public class ConfiguracoesView extends VerticalLayout implements BeforeEnterObse
                         inicioSelecionado.format(HORA_HH_MM),
                         finalSelecionado.format(HORA_HH_MM),
                         intervaloSelecionado,
+                        telefoneSelecionado,
                         idEmpreendedor
                 );
                 Notification notification = Notification.show("Configuracao salva com sucesso.");
@@ -185,7 +229,8 @@ public class ConfiguracoesView extends VerticalLayout implements BeforeEnterObse
         return card;
     }
 
-    private void aplicarValoresPadrao(TimePicker horaInicio, TimePicker horaFinal, ComboBox<String> intervalo) {
+    private void aplicarValoresPadrao(TimePicker horaInicio, TimePicker horaFinal, ComboBox<String> intervalo,
+                                      TextField telefoneWhatszap) {
         horaInicio.setValue(LocalTime.of(8, 0));
         horaFinal.setValue(LocalTime.of(18, 0));
         intervalo.setValue("30 minutos");
@@ -201,6 +246,7 @@ public class ConfiguracoesView extends VerticalLayout implements BeforeEnterObse
                 horaFinal.setValue(horaFinalConfigurada);
             }
             intervalo.setValue(ultima.getIntervaloAtendimento());
+            telefoneWhatszap.setValue(valorOuVazio(ultima.getTelefoneWhatszap()));
         } catch (ResponseStatusException ignored) {
             // Sem historico salvo: mantem valores padrao.
         } catch (RuntimeException ignored) {
@@ -235,23 +281,24 @@ public class ConfiguracoesView extends VerticalLayout implements BeforeEnterObse
         tabela.getStyle().set("border-radius", "12px");
         tabela.getStyle().set("overflow", "hidden");
 
-        tabela.add(buildLinhaTabela("Hora de inicio", "Hora final", "Intervalo de atendimento", true));
+        tabela.add(buildLinhaTabela("Hora de inicio", "Hora final", "Intervalo de atendimento", "Telefone WhatsApp", true));
         try {
             ConfiguracaoEmpreendedor ultima = configuracaoEmpreendedorService.buscarConfiguracao();
             tabela.add(buildLinhaTabela(
                     valorOuTraco(ultima.getHoraInicio()),
                     valorOuTraco(ultima.getHoraFinal()),
                     valorOuTraco(ultima.getIntervaloAtendimento()),
+                    valorOuTraco(ultima.getTelefoneWhatszap()),
                     false
             ));
         } catch (ResponseStatusException ignored) {
-            tabela.add(buildLinhaTabela("-", "-", "-", false));
+            tabela.add(buildLinhaTabela("-", "-", "-", "-", false));
         }
 
         container.add(titulo, tabela);
     }
 
-    private HorizontalLayout buildLinhaTabela(String c1Texto, String c2Texto, String c3Texto, boolean cabecalho) {
+    private HorizontalLayout buildLinhaTabela(String c1Texto, String c2Texto, String c3Texto, String c4Texto, boolean cabecalho) {
         Div c1 = new Div();
         c1.setText(c1Texto);
         c1.getStyle().set("flex", "1");
@@ -269,7 +316,12 @@ public class ConfiguracoesView extends VerticalLayout implements BeforeEnterObse
         c3.getStyle().set("flex", "1");
         c3.getStyle().set("padding", "12px 16px");
 
-        HorizontalLayout linha = new HorizontalLayout(c1, c2, c3);
+        Div c4 = new Div();
+        c4.setText(c4Texto);
+        c4.getStyle().set("flex", "1");
+        c4.getStyle().set("padding", "12px 16px");
+
+        HorizontalLayout linha = new HorizontalLayout(c1, c2, c3, c4);
         linha.setWidthFull();
         linha.setPadding(false);
         linha.setSpacing(false);
@@ -286,6 +338,10 @@ public class ConfiguracoesView extends VerticalLayout implements BeforeEnterObse
 
     private String valorOuTraco(String valor) {
         return valor == null || valor.isBlank() ? "-" : valor;
+    }
+
+    private String valorOuVazio(String valor) {
+        return valor == null ? "" : valor;
     }
 
     private Long obterIdEmpreendedorLogado() {

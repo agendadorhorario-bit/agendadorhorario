@@ -18,7 +18,7 @@ public class ConfiguracaoEmpreendedorRepository {
     }
 
     public ConfiguracaoEmpreendedor buscarConfiguracao() {
-        String sql = "SELECT idempreendedor, hora_inicio, hora_final, intervalo_atendimento "
+        String sql = "SELECT idempreendedor, hora_inicio, hora_final, intervalo_atendimento, telefone_whatszap "
                 + "FROM configuracao_empreendedor "
                 + "ORDER BY id_configuracao_empreendedor DESC LIMIT 1";
         Connection conn = null;
@@ -33,7 +33,8 @@ public class ConfiguracaoEmpreendedorRepository {
                         rs.getObject("idempreendedor") != null ? rs.getLong("idempreendedor") : null,
                         rs.getString("hora_inicio"),
                         rs.getString("hora_final"),
-                        rs.getString("intervalo_atendimento")
+                        rs.getString("intervalo_atendimento"),
+                        rs.getString("telefone_whatszap")
                 );
             }
             return null;
@@ -46,10 +47,11 @@ public class ConfiguracaoEmpreendedorRepository {
         }
     }
 
-    public ConfiguracaoEmpreendedor inserir(String horaInicio, String horaFinal, String intervaloAtendimento, Long idEmpreendedor) {
-        String sql = "INSERT INTO configuracao_empreendedor (hora_inicio, hora_final, intervalo_atendimento, idempreendedor) "
-                + "VALUES (?, ?, ?, ?) "
-                + "RETURNING idempreendedor, hora_inicio, hora_final, intervalo_atendimento";
+    public ConfiguracaoEmpreendedor inserir(String horaInicio, String horaFinal, String intervaloAtendimento,
+                                            String telefoneWhatszap, Long idEmpreendedor) {
+        String sql = "INSERT INTO configuracao_empreendedor (hora_inicio, hora_final, intervalo_atendimento, telefone_whatszap, idempreendedor) "
+                + "VALUES (?, ?, ?, ?, ?) "
+                + "RETURNING idempreendedor, hora_inicio, hora_final, intervalo_atendimento, telefone_whatszap";
         Connection conn = null;
         PreparedStatement stmt = null;
         ResultSet rs = null;
@@ -59,10 +61,11 @@ public class ConfiguracaoEmpreendedorRepository {
             stmt.setString(1, horaInicio);
             stmt.setString(2, horaFinal);
             stmt.setString(3, intervaloAtendimento);
+            stmt.setString(4, telefoneWhatszap);
             if (idEmpreendedor == null) {
-                stmt.setNull(4, Types.BIGINT);
+                stmt.setNull(5, Types.BIGINT);
             } else {
-                stmt.setLong(4, idEmpreendedor);
+                stmt.setLong(5, idEmpreendedor);
             }
             rs = stmt.executeQuery();
             if (rs.next()) {
@@ -70,7 +73,8 @@ public class ConfiguracaoEmpreendedorRepository {
                         rs.getObject("idempreendedor") != null ? rs.getLong("idempreendedor") : null,
                         rs.getString("hora_inicio"),
                         rs.getString("hora_final"),
-                        rs.getString("intervalo_atendimento")
+                        rs.getString("intervalo_atendimento"),
+                        rs.getString("telefone_whatszap")
                 );
             }
             throw new IllegalStateException("Insercao nao retornou configuracao");
