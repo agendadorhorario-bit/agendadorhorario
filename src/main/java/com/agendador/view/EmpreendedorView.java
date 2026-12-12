@@ -31,11 +31,18 @@ public class EmpreendedorView extends VerticalLayout {
     public EmpreendedorView(EmpreendedorService empreendedorService) {
         this.empreendedorService = empreendedorService;
 
-        setSizeFull();
-        setPadding(true);
-        setSpacing(true);
-        setAlignItems(Alignment.CENTER);
-        getStyle().set("background", "#f4f8ff");
+      this.setWidthFull();
+      this.setMinHeight("100vh");
+      this.setPadding(true);
+      this.setSpacing(true);
+      this.setAlignItems(Alignment.CENTER);
+      
+       // Habilita scroll vertical
+       this.getStyle().set("overflow-y", "auto");
+       this.getStyle().set("overflow-x", "hidden");
+
+       this.getStyle().set("box-sizing", "border-box");
+       this.getStyle().set("background", "#f4f8ff");
 
         HorizontalLayout card = new HorizontalLayout();
         card.setWidthFull();
