@@ -1,23 +1,42 @@
 package com.agendador.agenda;
 
+import com.agendador.whatsapp.WhatsAppService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.format.DateTimeParseException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 @Service
 public class AgendaService {
-    private final AgendaRepository agendaRepository;
+    private static final Logger logger = LoggerFactory.getLogger(AgendaService.class);
 
-    public AgendaService(AgendaRepository agendaRepository) {
+    private final AgendaRepository agendaRepository;
+    private final WhatsAppService whatsAppService;
+
+    public AgendaService(AgendaRepository agendaRepository, WhatsAppService whatsAppService) {
         this.agendaRepository = agendaRepository;
+        this.whatsAppService = whatsAppService;
     }
 
     public Agenda inserir(AgendaRequest request) {
-        return agendaRepository.inserir(request);
+        Agenda agenda = agendaRepository.inserir(request);
+        if (Boolean.TRUE.equals(agenda.getAgendadoUsuario())) {
+            try {
+                whatsAppService.notificarNovoAgendamento(agenda);
+            } catch (ResponseStatusException | RestClientException | DateTimeParseException
+                     | IllegalArgumentException | IllegalStateException ex) {
+                logger.error("Nao foi possivel enviar a notificacao WhatsApp do agendamento {}.",
+                        agenda.getIdAgenda(), ex);
+            }
+        }
+        return agenda;
     }
 
     public List<Agenda> listar() {
