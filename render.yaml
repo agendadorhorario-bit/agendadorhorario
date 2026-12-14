@@ -11,3 +11,9 @@ services:
         value: agend2026
       - key: SPRING_DATASOURCE_PASSWORD
         sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_BUSINESS_ACCOUNT_ID
+        sync: false

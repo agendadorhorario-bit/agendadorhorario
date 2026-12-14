@@ -282,6 +282,11 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
             modal.setModal(true);
             modal.setCloseOnEsc(true);
             modal.setCloseOnOutsideClick(true);
+            Button fecharModal = new Button(VaadinIcon.CLOSE_SMALL.create());
+            fecharModal.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            fecharModal.getElement().setAttribute("aria-label", "Fechar");
+            fecharModal.addClickListener(event -> modal.close());
+            modal.getHeader().add(fecharModal);
             modal.add(buildAgendaDiaCard(dataSelecionada, horarios, configuracao.getIdEmpreendedor(), adminAutenticado, diaDesabilitado, modal));
             modal.open();
         } catch (ResponseStatusException ex) {
