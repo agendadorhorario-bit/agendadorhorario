@@ -22,6 +22,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
@@ -49,6 +50,7 @@ import java.util.regex.Pattern;
 
 @Route("calendario")
 @PageTitle("Calendario")
+@CssImport("./styles/calendario-view.css")
 public class CalendarioView extends VerticalLayout implements BeforeEnterObserver {
 
     private static final Locale LOCALE_PT_BR = new Locale("pt", "BR");
@@ -282,9 +284,10 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
             modal.setModal(true);
             modal.setCloseOnEsc(true);
             modal.setCloseOnOutsideClick(true);
-            Button fecharModal = new Button(VaadinIcon.CLOSE_SMALL.create());
+            Button fecharModal = new Button("Fechar", VaadinIcon.CLOSE_SMALL.create());
             fecharModal.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             fecharModal.getElement().setAttribute("aria-label", "Fechar");
+            fecharModal.getStyle().set("margin-left", "auto");
             fecharModal.addClickListener(event -> modal.close());
             modal.getHeader().add(fecharModal);
             modal.add(buildAgendaDiaCard(dataSelecionada, horarios, configuracao.getIdEmpreendedor(), adminAutenticado, diaDesabilitado, modal));
@@ -306,6 +309,7 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
             Dialog modalPai
     ) {
         Div card = new Div();
+        card.addClassName("agenda-dia-card");
         card.getStyle().set("border", "1px solid #d9e7ff");
         card.getStyle().set("border-radius", "14px");
         card.getStyle().set("padding", "16px");
@@ -328,6 +332,7 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
         tituloData.getStyle().set("margin", "0");
 
         HorizontalLayout header = new HorizontalLayout(iconeBox, tituloData);
+        header.addClassName("agenda-dia-header");
         header.setAlignItems(FlexComponent.Alignment.CENTER);
         header.setSpacing(true);
         header.getStyle().set("margin-bottom", "12px");
@@ -360,6 +365,7 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
         }
 
         Div tabela = new Div();
+        tabela.addClassName("agenda-horarios-tabela");
         tabela.getStyle().set("border", "1px solid #d9e7ff");
         tabela.getStyle().set("border-radius", "12px");
         tabela.getStyle().set("overflow", "hidden");
@@ -422,7 +428,7 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
         return buildLinhaTabela(colunas, true);
     }
 
-    private HorizontalLayout buildLinhaHorario(
+    private Div buildLinhaHorario(
             LocalDate dataSelecionada,
             String horarioTexto,
             Agenda agenda,
@@ -446,15 +452,19 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
         }
 
         Div c1 = createCell(horarioTexto, "1.05", true);
+        marcarCelulaResponsiva(c1, "Horario", "agenda-coluna-horario");
         Div c2 = createCell(nomeUsuario, "1.2", true);
+        marcarCelulaResponsiva(c2, "Nome", "agenda-coluna-nome");
 
         Div c3 = createContainerCell("0.42");
+        marcarCelulaResponsiva(c3, "Marcado", "agenda-coluna-marcado");
         Checkbox marcadoCheck = new Checkbox();
         marcadoCheck.setEnabled(false);
         marcadoCheck.setValue(marcado);
         c3.add(marcadoCheck);
 
         Div c4 = createContainerCell("0.5");
+        marcarCelulaResponsiva(c4, "Confirmado", "agenda-coluna-confirmado");
         if (adminAutenticado) {
             Checkbox confirmadoCheck = new Checkbox();
             boolean confirmado = agenda != null && Boolean.TRUE.equals(agenda.getAgendadoEmpreendedor());
@@ -497,6 +507,7 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
         }
 
         Div c5 = createContainerCell("0.6");
+        marcarCelulaResponsiva(c5, "Acoes", "agenda-coluna-acoes");
         if (adminAutenticado) {
             Button acaoAdmin = new Button(VaadinIcon.ELLIPSIS_DOTS_H.create());
             acaoAdmin.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
@@ -513,11 +524,12 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
             c5.add(acaoUsuario);
         }
 
-        HorizontalLayout linha = new HorizontalLayout(c1, c2, c3, c4, c5);
+        Div linha = new Div();
+        linha.add(c1, c2, c3, c4, c5);
+        linha.addClassName("agenda-horario-linha");
         linha.setWidthFull();
-        linha.setPadding(false);
-        linha.setSpacing(false);
-        linha.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
+        linha.getStyle().set("display", "flex");
+        linha.getStyle().set("align-items", "center");
         linha.getStyle().set("border-bottom", "1px solid #eaf1ff");
         linha.getStyle().set("font-weight", "500");
         linha.getStyle().set("min-height", "56px");
@@ -703,6 +715,12 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
         return cell;
     }
 
+    private void marcarCelulaResponsiva(Div celula, String rotulo, String classe) {
+        celula.addClassName("agenda-horario-celula");
+        celula.addClassName(classe);
+        celula.getElement().setAttribute("data-label", rotulo);
+    }
+
     private HorizontalLayout buildLinhaTabela(List<String> colunas, boolean cabecalho) {
         Div c1 = createCell(colunas.get(0), "1.05", true);
         Div c2 = createCell(colunas.get(1), "1.2", true);
@@ -714,6 +732,9 @@ public class CalendarioView extends VerticalLayout implements BeforeEnterObserve
         c5.getStyle().set("text-align", "center");
 
         HorizontalLayout linha = new HorizontalLayout(c1, c2, c3, c4, c5);
+        if (cabecalho) {
+            linha.addClassName("agenda-horarios-cabecalho");
+        }
         linha.setWidthFull();
         linha.setPadding(false);
         linha.setSpacing(false);

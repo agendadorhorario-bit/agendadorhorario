@@ -1,0 +1,86 @@
+.agenda-dia-card,
+.agenda-horarios-tabela,
+.agenda-horario-linha,
+.agenda-horario-celula {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.agenda-dia-header {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+  .agenda-dia-card {
+    padding: 10px !important;
+  }
+
+  .agenda-dia-header {
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+
+  .agenda-dia-header h3 {
+    flex: 1 1 calc(100% - 68px);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .agenda-dia-header vaadin-button {
+    flex: 1 1 100%;
+  }
+
+  .agenda-horarios-tabela {
+    border: 0 !important;
+    overflow: visible !important;
+  }
+
+  .agenda-horarios-cabecalho {
+    display: none !important;
+  }
+
+  .agenda-horario-linha {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    width: 100% !important;
+    padding: 8px;
+    border: 1px solid #d9e7ff;
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+
+  .agenda-horario-celula {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 4px;
+    padding: 8px !important;
+    border: 0 !important;
+    text-align: left !important;
+    font-size: 0.9rem;
+  }
+
+  .agenda-horario-celula::before {
+    content: attr(data-label);
+    color: #52627a;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .agenda-coluna-horario {
+    grid-column: 1 / -1;
+  }
+
+  .agenda-coluna-marcado,
+  .agenda-coluna-confirmado,
+  .agenda-coluna-acoes {
+    align-items: center !important;
+  }
+
+  .agenda-coluna-acoes vaadin-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
